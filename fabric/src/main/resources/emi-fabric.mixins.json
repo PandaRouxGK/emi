@@ -4,7 +4,9 @@
   "package": "dev.emi.emi.mixin",
   "compatibilityLevel": "JAVA_17",
   "plugin": "dev.emi.emi.mixinsupport.EmiMixinPlugin",
-  "mixins": [],
+  "mixins": [
+    "RecipeSyncFilterMixin"
+  ],
   "client": [
     "conversion.FluidMixin",
     "conversion.ItemConvertibleMixin",
