@@ -23,7 +23,7 @@ public class JemiTooltipBuilder implements ITooltipBuilder {
 	@Override
 	public void add(FormattedText component) {
 		// JEI allows non-text StringVisitable... Minecraft's methods don't easily
-		Component text = component instanceof Component nativeText ? nativeText : Component.literal(component.getString());
+		Component text = component instanceof Component nativeText ? nativeText : Component.literal(component.getString(Integer.MAX_VALUE));
 		tooltip.add(ClientTooltipComponent.create(text.getVisualOrderText()));
 		legacyText.add(text);
 		lines.add(Either.left(component));

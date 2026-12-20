@@ -188,7 +188,10 @@ public class BoMScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor raw, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor raw) {
+		int mouseX = raw.mouseX();
+		int mouseY = raw.mouseY();
+		float delta = raw.partialTicks();
 		EmiDrawContext context = EmiDrawContext.wrap(raw);
 		context.fill(0, 0, width, height, 0xDD000000);
 		this.extractMenuBackground(context.raw());
@@ -203,8 +206,8 @@ public class BoMScreen extends Screen {
 		int xBound = scaledWidth / 2 + contentWidth - 100;
 		int topBound = scaledHeight * 1 / -2 + 20;
 		int bottomBound = contentHeight + scaledHeight / 2 - 20;
-		offX = Mth.clamp(offX, -xBound, xBound);
-		offY = Mth.clamp(offY, -bottomBound, -topBound);
+		offX = Math.clamp(offX, -xBound, xBound);
+		offY = Math.clamp(offY, -bottomBound, -topBound);
 
 		int mx = (int) ((mouseX - width / 2) / scale - offX);
 		int my = (int) ((mouseY - height / 2) / scale - offY);
@@ -347,7 +350,7 @@ public class BoMScreen extends Screen {
 	}
 
 	public float getScale() {
-		zoom = Mth.clamp(zoom, -6, 4);
+		zoom = Math.clamp(zoom, -6, 4);
 		int scale = (int) this.minecraft.getWindow().getGuiScale();
 		int desired = scale + zoom;
 		if (desired < 1) {
@@ -473,13 +476,13 @@ public class BoMScreen extends Screen {
 				}
 			}
 		} else if (mode.contains(mx, my)) {
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 			BoM.craftingMode = !BoM.craftingMode;
 			recalculateTree();
 		} else if (batches.contains(mx, my) && BoM.tree != null) {
 			long ideal = BoM.tree.cost.getIdealBatch(BoM.tree.goal, 1, 1);
 			if (ideal != BoM.tree.batches) {
-				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 				BoM.tree.batches = ideal;
 				recalculateTree();
 			}

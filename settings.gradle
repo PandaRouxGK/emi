@@ -10,6 +10,6 @@ pluginManagement {
 include("xplat")
 include("fabric")
 //include("forge")
-include("neoforge")
+//include("neoforge") // 26.4.1 port: Fabric only
 
 rootProject.name = "emi"

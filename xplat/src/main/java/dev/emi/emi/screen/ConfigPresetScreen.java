@@ -25,6 +25,7 @@ import dev.emi.emi.screen.widget.config.ListWidget;
 
 public class ConfigPresetScreen extends Screen {
 	private final ConfigScreen last;
+	private EmiNameWidget nameWidget;
 	private ListWidget list;
 	public Button resetButton;
 
@@ -36,7 +37,7 @@ public class ConfigPresetScreen extends Screen {
 	@Override
 	public void init() {
 		super.init();
-		this.addRenderableOnly(new EmiNameWidget(width / 2, 16));
+		this.nameWidget = new EmiNameWidget(width / 2, 16);
 		int w = Math.min(400, width - 40);
 		int x = (width - w) / 2;
 		this.resetButton = EmiPort.newButton(x + 2, height - 30, w / 2 - 2, 20, EmiPort.translatable("gui.done"), button -> {
@@ -71,12 +72,17 @@ public class ConfigPresetScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor raw, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor raw) {
+		int mouseX = raw.mouseX();
+		int mouseY = raw.mouseY();
 		EmiDrawContext context = EmiDrawContext.wrap(raw);
 		list.setScrollAmount(list.getScrollAmount());
 		this.extractMenuBackground(context.raw());
-		list.extractRenderState(context.raw(), mouseX, mouseY, delta);
-		super.extractRenderState(context.raw(), mouseX, mouseY, delta);
+		if (nameWidget != null) {
+			nameWidget.extractRenderState(context.raw());
+		}
+		list.extractRenderState(context.raw());
+		super.extractRenderState(context.raw());
 		if (list.getHoveredEntry() instanceof PresetWidget widget) {
 			if (widget.button.isHovered()) {
 				EmiRenderHelper.drawTooltip(this, context, widget.tooltip, mouseX, mouseY);
@@ -86,7 +92,7 @@ public class ConfigPresetScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	public void extractBackground(GuiGraphicsExtractor context) {
 		// Prevent double background draw
 	}
 
@@ -148,7 +154,7 @@ public class ConfigPresetScreen extends Screen {
 				boolean hovered, float delta) {
 			button.y = y;
 			button.x = x + width / 2 - button.getWidth() / 2;
-			button.extractRenderState(raw, mouseX, mouseY, delta);
+			button.extractRenderState(raw);
 		}
 
 		@Override

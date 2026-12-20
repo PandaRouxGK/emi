@@ -50,7 +50,7 @@ public class EmiScreenshotRecorder {
 		GpuTexture colorTexture = framebuffer.getColorTexture();
 		if (colorTexture != null) {
 			try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder()
-					.createRenderPass(() -> "EMI Screenshot", framebuffer.getColorTextureView(), Optional.empty())) {
+					.createRenderPass(() -> "EMI Screenshot", com.mojang.renderpearl.api.pipeline.RenderPassLayout.simple("EMI Screenshot", GpuFormat.RGBA8_UNORM), framebuffer.getColorTextureView(), Optional.empty())) {
 				Matrix4fStack view = RenderSystem.getModelViewStack();
 				view.pushMatrix();
 				view.identity();
@@ -118,7 +118,8 @@ public class EmiScreenshotRecorder {
 		GpuBuffer gpubuffer = RenderSystem.getDevice()
 			.createBuffer(() -> "EMI Screenshot buffer", usage, i * j * gputexture.getFormat().blockSize());
 		CommandEncoder commandencoder = RenderSystem.getDevice().createCommandEncoder();
-		commandencoder.copyTextureToBuffer(gputexture, gpubuffer, 0, () -> {
+		commandencoder.copyTextureToBuffer(gputexture, gpubuffer, 0L, 0);
+		RenderSystem.queueFencedTask(() -> {
 			try (GpuBufferSlice.MappedView mappedview = gpubuffer.map(true, false)) {
 				NativeImage nativeimage = new NativeImage(i, j, false);
 
@@ -133,7 +134,7 @@ public class EmiScreenshotRecorder {
 			}
 
 			gpubuffer.close();
-		}, 0);
+		});
 	}
 
 	private static String getScreenshotFilename(File directory, String path) {

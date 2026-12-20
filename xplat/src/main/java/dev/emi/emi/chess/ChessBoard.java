@@ -50,7 +50,7 @@ class ChessBoard {
 		} else if (move.type() == 2) {
 			int mDiff = move.end() - move.start();
 			int y = move.start() / 8;
-			int rx = Mth.clamp(mDiff * 8, 0, 7);
+			int rx = Math.clamp(mDiff * 8, 0, 7);
 			ChessPiece rook = ChessPiece.of(PieceType.ROOK, piece.color());
 			set(rx, y, rook);
 			set(move.start() + (mDiff / 2), null);
@@ -70,7 +70,7 @@ class ChessBoard {
 		} else if (move.type() == 2) {
 			int mDiff = move.end() - move.start();
 			int y = move.start() / 8;
-			int rx = Mth.clamp(mDiff * 8, 0, 7);
+			int rx = Math.clamp(mDiff * 8, 0, 7);
 			ChessPiece rook = get(rx, y);
 			set(rx, y, null);
 			set(move.start() + (mDiff / 2), rook);

@@ -53,14 +53,14 @@ public abstract class AbstractInventoryScreenMixin {
 	}
 
 	@Shadow
-	private void extractText(final GuiGraphicsExtractor graphics, final Component effectText, final Component duration, final Font font, final int x0, final int y0, final int textureWidth, final int yStep, final int mouseX, final int mouseY) {
+	private void extractText(final GuiGraphicsExtractor graphics, final Component effectText, final Component duration, final Font font, final int x0, final int y0, final int textureWidth, final int yStep) {
 		throw new UnsupportedOperationException();
 	}
 
 	@Inject(at = @At("HEAD"), method = "extractEffects")
-	private void drawStatusEffects(final GuiGraphicsExtractor graphics, final Collection<MobEffectInstance> activeEffects, final int x0, final int yStep, final int mouseX, final int mouseY, final int maxWidth, CallbackInfo ci) {
+	private void drawStatusEffects(final GuiGraphicsExtractor graphics, final Collection<MobEffectInstance> activeEffects, final int x0, final int yStep, final int maxWidth, CallbackInfo ci) {
 		if (EmiConfig.effectLocation == EffectLocation.TOP) {
-			emi$drawCenteredEffects(graphics, mouseX, mouseY);
+			emi$drawCenteredEffects(graphics, graphics.mouseX(), graphics.mouseY());
 		}
 	}
 
@@ -106,8 +106,8 @@ public abstract class AbstractInventoryScreenMixin {
 				int ew = wide ? 120 : 32;
 				List<MobEffectInstance> single = List.of(inst);
 				this.extractBackground(context.raw(), this.screen.getFont(), this.getEffectName(inst), MobEffectUtil.formatDuration(inst, 1.0f, minecraft.level.tickRateManager().tickrate()), x, y, inst.isAmbient(), ew);
-				this.extractText(context.raw(), this.getEffectName(inst), MobEffectUtil.formatDuration(inst, 1.0f, minecraft.level.tickRateManager().tickrate()), this.screen.getFont(), x, y, ew, 33, mouseX, mouseY);
-				context.raw().blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, net.minecraft.client.gui.Hud.getMobEffectSprite(inst.getEffect()), x + 7, y + 7, 18, 18);
+				this.extractText(context.raw(), this.getEffectName(inst), MobEffectUtil.formatDuration(inst, 1.0f, minecraft.level.tickRateManager().tickrate()), this.screen.getFont(), x, y, ew, 33);
+				context.raw().blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, net.minecraft.client.gui.Hud.getMobEffectSprite(inst.getEffect()), x + 7, y + 7, 18, 18);
 				if (mouseX >= x && mouseX < x + ew && mouseY >= y && mouseY < y + 32) {
 					hovered = inst;
 				}
@@ -122,13 +122,13 @@ public abstract class AbstractInventoryScreenMixin {
 					.map(Component::getVisualOrderText)
 					.map(ClientTooltipComponent::create)
 					.toList();
-			context.deferTooltip(() -> context.raw().tooltip(minecraft.font, components, mouseX, Math.max(mouseY, 16), DefaultTooltipPositioner.INSTANCE, null, true));
+			context.deferTooltip(() -> context.raw().tooltip(minecraft.font, components, mouseX, Math.max(mouseY, 16), DefaultTooltipPositioner.INSTANCE, null, 0));
 		}
 	}
 
 	@ModifyArgs(
 			method = "extractRenderState",
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/EffectsInInventory;extractEffects(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Ljava/util/Collection;IIIII)V")
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/EffectsInInventory;extractEffects(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Ljava/util/Collection;III)V")
 	)
 	private void adaptEmiEffectLayout(Args args) {
 		int originalXo = args.get(2);
@@ -144,7 +144,7 @@ public abstract class AbstractInventoryScreenMixin {
 		args.set(2, newXo);
 
 		if (EmiConfig.effectLocation.compressed) {
-			args.set(6, 32);
+			args.set(4, 32);
 		}
 	}
 }

@@ -342,14 +342,14 @@ public class EmiScreenManager {
 		int hr = xMax - tw * ENTRY_SIZE;
 		int tx = switch (align.horizontal) {
 			case LEFT -> hl;
-			case CENTER -> Mth.clamp(cx - (tw * ENTRY_SIZE) / 2, hl, hr);
+			case CENTER -> Math.clamp(cx - (tw * ENTRY_SIZE) / 2, hl, hr);
 			case RIGHT -> hr;
 		};
 		int vt = yMin + headerOffset;
 		int vb = yMax - th * ENTRY_SIZE - subpanelHeight;
 		int ty = switch (align.vertical) {
 			case TOP -> vt;
-			case CENTER -> Mth.clamp(cy - (th * ENTRY_SIZE - headerOffset + subpanelHeight + theme.verticalPadding / 2) / 2, vt, vb);
+			case CENTER -> Math.clamp(cy - (th * ENTRY_SIZE - headerOffset + subpanelHeight + theme.verticalPadding / 2) / 2, vt, vb);
 			case BOTTOM -> vb;
 		};
 		panel.header = header;
@@ -528,10 +528,10 @@ public class EmiScreenManager {
 
 	public static int getDebugTextX() {
 		int x = 4;
-		if (emi.visible) {
+		if (emi.isVisible()) {
 			x = Math.max(4, 4 + 22);
 		}
-		if (tree.visible) {
+		if (tree.isVisible()) {
 			x = Math.max(4, 4 + 22 + 22);
 		}
 		return x;
@@ -621,8 +621,8 @@ public class EmiScreenManager {
 			return;
 		}
 		boolean visible = !isDisabled();
-		emi.visible = EmiConfig.emiConfigButtonVisibility.resolve(visible);
-		tree.visible = EmiConfig.recipeTreeButtonVisibility.resolve(visible);
+		emi.setVisible(EmiConfig.emiConfigButtonVisibility.resolve(visible));
+		tree.setVisible(EmiConfig.recipeTreeButtonVisibility.resolve(visible));
 		for (SidebarPanel panel : panels) {
 			panel.updateWidgetVisibility();
 		}
@@ -681,9 +681,9 @@ public class EmiScreenManager {
 
 	private static void renderWidgets(EmiDrawContext context, int mouseX, int mouseY, float delta, EmiScreenBase base) {
 		context.push();
-		emi.extractRenderState(context.raw(), mouseX, mouseY, delta);
-		tree.extractRenderState(context.raw(), mouseX, mouseY, delta);
-		search.extractRenderState(context.raw(), mouseX, mouseY, delta);
+		emi.extractRenderState(context.raw());
+		tree.extractRenderState(context.raw());
+		search.extractRenderState(context.raw());
 		context.pop();
 	}
 
@@ -826,7 +826,7 @@ public class EmiScreenManager {
 							.map(Component::getVisualOrderText)
 							.map(ClientTooltipComponent::create)
 							.toList();
-					context.deferTooltip(() -> context.raw().tooltip(client.font, tooltipComponents, 0, 20, DefaultTooltipPositioner.INSTANCE, null, true));
+					context.deferTooltip(() -> context.raw().tooltip(client.font, tooltipComponents, 0, 20, DefaultTooltipPositioner.INSTANCE, null, 0));
 				}
 			}
 			context.drawTextWithShadow(title, devTextX, screen.height + off, color);
@@ -972,10 +972,10 @@ public class EmiScreenManager {
 				y = screen.height - 22;
 			}
 		}
-		x += Mth.clamp(EmiConfig.emiButtonsOffset.values.getInt(0), -2048, 2048);
-		y += Mth.clamp(EmiConfig.emiButtonsOffset.values.getInt(1), -2048, 2048);
-		x = Mth.clamp(x, 0, Math.max(0, screen.width - Math.max(20, totalWidth)));
-		y = Mth.clamp(y, 0, Math.max(0, screen.height - 20));
+		x += Math.clamp(EmiConfig.emiButtonsOffset.values.getInt(0), -2048, 2048);
+		y += Math.clamp(EmiConfig.emiButtonsOffset.values.getInt(1), -2048, 2048);
+		x = Math.clamp(x, 0, Math.max(0, screen.width - Math.max(20, totalWidth)));
+		y = Math.clamp(y, 0, Math.max(0, screen.height - 20));
 		emi.x = x;
 		emi.y = y;
 		tree.x = x + (showEmi ? 22 : 0);
@@ -1207,7 +1207,7 @@ public class EmiScreenManager {
 			return false;
 		}
 		for (GuiEventListener e : parent.children()) {
-			if (e instanceof EditBox tfw && tfw.canConsumeInput() && tfw.visible) {
+			if (e instanceof EditBox tfw && tfw.canConsumeInput() && tfw.isVisible()) {
 				return true;
 			} else if (e instanceof ContainerEventHandler p) {
 				return hasFocusedTextField(p, depthBail - 1);
@@ -1366,7 +1366,7 @@ public class EmiScreenManager {
 				}
 				if (EmiRecipeFiller.performFill(context, EmiApi.getHandledScreen(), EmiCraftContext.Type.CRAFTABLE, destination, amount)) {
 					Minecraft.getInstance().getSoundManager()
-							.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+							.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 					return true;
 				}
 			}
@@ -1383,7 +1383,7 @@ public class EmiScreenManager {
 			repopulatePanels(SidebarType.FAVORITES);
 			return true;
 		} else if (function.apply(EmiConfig.copyId)) {
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 			client.keyboardHandler.setClipboard("" + recipe.getId());
 			return true;
 		}
@@ -1553,9 +1553,9 @@ public class EmiScreenManager {
 				if (isVisible()) {
 					EmiProfiler.swap(side.getName());
 					context.push();
-					pageLeft.extractRenderState(context.raw(), mouseX, mouseY, delta);
-					cycle.extractRenderState(context.raw(), mouseX, mouseY, delta);
-					pageRight.extractRenderState(context.raw(), mouseX, mouseY, delta);
+					pageLeft.extractRenderState(context.raw());
+					cycle.extractRenderState(context.raw());
+					pageRight.extractRenderState(context.raw());
 					context.pop();
 					int totalPages = (space.getStacks().size() - 1) / space.pageSize + 1;
 					wrapPage();
@@ -1698,9 +1698,9 @@ public class EmiScreenManager {
 		public void updateWidgetVisibility() {
 			boolean visible = header && isVisible();
 
-			pageLeft.visible = visible;
-			cycle.visible = visible;
-			pageRight.visible = visible;
+			pageLeft.setVisible(visible);
+			cycle.setVisible(visible);
+			pageRight.setVisible(visible);
 		}
 
 		public boolean hasMultiplePages() {

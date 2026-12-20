@@ -50,7 +50,8 @@ public class EmiStackProviders {
 			}
 		}
 		if (notClick && screen instanceof HandledScreenAccessor handled) {
-			Slot s = handled.getFocusedSlot();
+			net.minecraft.client.gui.components.inventory.SlotWidget slotWidget = handled.emi$invokeGetHoveredSlot();
+			Slot s = slotWidget == null ? null : slotWidget.slot();
 			if (s != null) {
 				ItemStack stack = s.getItem();
 				if (!stack.isEmpty()) {
