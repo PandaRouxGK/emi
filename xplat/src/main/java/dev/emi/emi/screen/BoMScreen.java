@@ -206,8 +206,8 @@ public class BoMScreen extends Screen {
 		int xBound = scaledWidth / 2 + contentWidth - 100;
 		int topBound = scaledHeight * 1 / -2 + 20;
 		int bottomBound = contentHeight + scaledHeight / 2 - 20;
-		offX = Math.clamp(offX, -xBound, xBound);
-		offY = Math.clamp(offY, -bottomBound, -topBound);
+		offX = Math.clamp(offX, Math.min(-xBound, xBound), Math.max(-xBound, xBound));
+		offY = Math.clamp(offY, Math.min(-bottomBound, -topBound), Math.max(-bottomBound, -topBound));
 
 		int mx = (int) ((mouseX - width / 2) / scale - offX);
 		int my = (int) ((mouseY - height / 2) / scale - offY);

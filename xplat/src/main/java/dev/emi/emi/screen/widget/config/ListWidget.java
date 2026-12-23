@@ -181,7 +181,8 @@ public class ListWidget extends AbstractContainerEventHandler implements Rendera
 
 		if ((o = this.getMaxScroll()) > 0) {
 			m = (int)((float)((this.bottom - this.top) * (this.bottom - this.top)) / (float)this.getMaxPosition());
-			m = Math.clamp(m, 32, this.bottom - this.top - 8);
+			int maxM = Math.max(0, this.bottom - this.top - 8);
+			m = Math.clamp(m, Math.min(32, maxM), maxM);
 			n = (int)this.getScrollAmount() * (this.bottom - this.top - m) / o + this.top;
 			if (n < this.top) {
 				n = this.top;
@@ -303,7 +304,8 @@ public class ListWidget extends AbstractContainerEventHandler implements Rendera
 		} else {
 			double d = Math.max(1, this.getMaxScroll());
 			int i = this.bottom - this.top;
-			int j = Math.clamp((int)((float)(i * i) / (float)this.getMaxPosition()), 32, i - 8);
+			int maxJ = Math.max(0, i - 8);
+			int j = Math.clamp((int)((float)(i * i) / (float)this.getMaxPosition()), Math.min(32, maxJ), maxJ);
 			double e = Math.max(1.0, d / (double)(i - j));
 			this.setScrollAmount(this.getScrollAmount() + deltaY * e);
 		}
