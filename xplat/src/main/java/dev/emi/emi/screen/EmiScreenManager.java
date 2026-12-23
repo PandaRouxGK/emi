@@ -334,19 +334,19 @@ public class EmiScreenManager {
 		int xMax = bounds.right() - margins.right() - theme.horizontalPadding;
 		int yMin = bounds.top() + margins.top() + theme.verticalPadding;
 		int yMax = bounds.bottom() - margins.bottom() - theme.verticalPadding;
-		int xSpan = xMax - xMin;
-		int ySpan = yMax - yMin;
+		int xSpan = Math.max(0, xMax - xMin);
+		int ySpan = Math.max(0, yMax - yMin);
 		int tw = Math.max(0, Math.min((xSpan) / ENTRY_SIZE, maxWidth));
 		int th = Math.max(0, Math.min((ySpan - headerOffset - subpanelHeight) / ENTRY_SIZE, maxHeight));
 		int hl = xMin;
-		int hr = xMax - tw * ENTRY_SIZE;
+		int hr = Math.max(hl, xMax - tw * ENTRY_SIZE);
 		int tx = switch (align.horizontal) {
 			case LEFT -> hl;
 			case CENTER -> Math.clamp(cx - (tw * ENTRY_SIZE) / 2, hl, hr);
 			case RIGHT -> hr;
 		};
 		int vt = yMin + headerOffset;
-		int vb = yMax - th * ENTRY_SIZE - subpanelHeight;
+		int vb = Math.max(vt, yMax - th * ENTRY_SIZE - subpanelHeight);
 		int ty = switch (align.vertical) {
 			case TOP -> vt;
 			case CENTER -> Math.clamp(cy - (th * ENTRY_SIZE - headerOffset + subpanelHeight + theme.verticalPadding / 2) / 2, vt, vb);
